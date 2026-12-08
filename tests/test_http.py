@@ -15,6 +15,8 @@ from datetime import datetime, timedelta
 from tests.testutils import *
 
 class OAuthTokenRequestBase(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     scope: Optional[str|list[str]] = None
 
 class OAuthClientCredentialsRequest(OAuthTokenRequestBase):
@@ -32,6 +34,8 @@ class OAuthRefreshTokenRequest(OAuthTokenRequestBase):
     refresh_token: str
 
 class OAuthTokenRequest(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     request: OAuthClientCredentialsRequest|OAuthPasswordRequest|OAuthRefreshTokenRequest
 
 class TokenData(NamedTuple):

@@ -68,16 +68,22 @@ def encode_multipart(fields: Iterable[tuple[str, str|MultipartFile]]) -> tuple[d
     return headers, body
 
 class OAuth2Token(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     access_token: str
     token_type: str
     expires_in: Optional[int|float] = None
     refresh_token: Optional[str] = None
 
 class OAuth2Error(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     error: str
     error_description: Optional[str] = None
 
 class OAuth2Response(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     response: OAuth2Token|OAuth2Error
 
 class HttpAction(RemoteAction):

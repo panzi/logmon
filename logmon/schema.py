@@ -415,6 +415,8 @@ class LogmonConfig(MTConfig):
     pidfile: Annotated[NotRequired[str], Field(title=_pidfile_title, description=_pidfile_description)]
 
 class ConfigFile(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     config: Annotated[LogmonConfig, Field(description="Contents of the config file.")]
 
 def resolve_config(input_config: InputConfig, action_config: ActionConfig, logfile_config: Config) -> Config:

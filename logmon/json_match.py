@@ -1,4 +1,4 @@
-from typing import Literal, Any, Callable, Optional
+from typing import Literal, Any, Callable, Optional, Annotated
 
 import re
 import json
@@ -22,6 +22,8 @@ JSON_PATH_START_PATTERN = re.compile(JSON_PATH_PATTERN_STR, re.I)
 JSON_PATH_TAIL_PATTERN = re.compile(r'\.' + JSON_PATH_PATTERN_STR, re.I)
 
 class Range(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     start: int
     stop: int
 
@@ -32,12 +34,25 @@ class Range(pydantic.BaseModel):
         return other >= self.start and other < self.stop
 
 class RangeValidator(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(strict=True)
+
     range: list[str|float|int|None]|Range
 
-type EqExpr = tuple[Literal["=","!="],None|bool|float|int|str]
-type OrdExpr = tuple[Literal["<",">","<=",">="],float|int|str]
-type RangeExpr = tuple[Literal["in","not in"],list[str|float|int|None]|Range]
-type RegExExpr = tuple[Literal["~"], str]
+# Need strict=False so list is coerced into tuple.
+# XXX: This has the effect that bool is accepted for int and str is coerced into int/float.
+type EqExpr = Annotated[
+    tuple[Literal["=","!="], None|bool|str|int|float],
+    pydantic.Field(strict=False)
+]
+type OrdExpr = Annotated[
+    tuple[Literal["<",">","<=",">="], str|int|float],
+    pydantic.Field(strict=False)
+]
+type RangeExpr = Annotated[
+    tuple[Literal["in","not in"], list[str|int|float|None]|Range],
+    pydantic.Field(strict=False)
+]
+type RegExExpr = Annotated[tuple[Literal["~"], str], pydantic.Field(strict=False)]
 type JsonExpr = EqExpr|OrdExpr|RangeExpr|RegExExpr
 type JsonMatch = dict[str|int, JsonExpr|JsonMatch]
 type CompiledJsonMatch = dict[str|int, Callable[[Any], bool]|CompiledJsonMatch]
