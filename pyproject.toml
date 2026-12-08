@@ -11,7 +11,7 @@ classifiers = [
     "Topic :: System :: Logging",
     "Topic :: System :: Monitoring",
 ]
-dependencies = ["pydantic==2.12.*"]
+dependencies = ["pydantic==2.14.*"]
 dynamic = ["version"]
 [project.urls]
 "Homepage" = "https://github.com/panzi/logmon/"
